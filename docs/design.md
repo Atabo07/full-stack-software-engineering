@@ -20,7 +20,7 @@
 
 ## Entities
 ### User
-- id, email, password (stored scrambled), displayName, platformRole
+- id, email, password (hashed), displayName,platformRole
 - profile: bio, location, skills (list)
 
 ### Community
@@ -45,3 +45,11 @@
 | POST | /api/communities/:id/members | Join a community |
 | GET | /api/users/me | Get my own user and profile |
 | PATCH | /api/users/me/profile | Edit my profile |
+
+## Relationships
+- One User can have many Memberships.
+- One Community can have many Memberships.
+- Each Membership links one User to one Community.
+- One User can receive many Notifications.
+- One User can perform many actions recorded in AuditLog.
+- A User has one Profile, which contains a bio, location and skills.
