@@ -5,7 +5,7 @@ import { HydratedDocument, Types } from 'mongoose';
 export class Membership {
   @Prop({ type: Types.ObjectId, ref: 'User', required: true }) user: Types.ObjectId;
   @Prop({ type: Types.ObjectId, ref: 'Community', required: true }) community: Types.ObjectId;
-  @Prop({ type: String, enum: ['admin', 'member'], default: 'member' }) role: string;
+  @Prop({ type: String, enum: ['member', 'moderator', 'admin'], default: 'member' }) role: string;
 }
 
 export type MembershipDocument = HydratedDocument<Membership>;

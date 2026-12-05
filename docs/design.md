@@ -20,15 +20,17 @@
 
 ## Entities
 ### User
-- id, email, password (hashed), displayName,platformRole,
-
-- profile: bio, location, skills (list)
+- id, email, displayName, role (member | admin), createdAt
+- password (hashed): added later, not in the Week 2 schema
+- profile (embedded): bio, location, skills (list of name, verified, source)
 
 ### Community
-- id, name, slug, description, type (public | private), createdBy, createdAt
+- id, name, slug, description, type (estate | school | cooperative | other), createdBy, createdAt
+- slug is unique and made from the name; name and description have a text index
 
 ### Membership
-- id, userId, communityId, communityRole, joinedAt
+- id, user, community, role (member | moderator | admin), joinedAt
+- unique together: user + community
 
 ### Notification
 - id, userId, message, read, createdAt
@@ -40,12 +42,12 @@
 | Method | URL | What it does |
 |--------|-----|--------------|
 | GET | /api/communities?search=umoja | List communities, optionally filtered |
-| GET | /api/communities/:id | Get one community |
-| POST | /api/communities | Create a community (body: `name`, `creatorId`) |
+| GET | /api/communities/:id | Get one community (404 if missing) |
+| POST | /api/communities | Create a community (body: `name`, `type`, `createdBy`) |
 | PATCH | /api/communities/:id | Edit a community (community admins only) |
 | POST | /api/communities/:id/members | Add a member (body: `{ userId }`) |
 | POST | /api/users | Create a user |
-| GET | /api/users/:id | Get one user |
+| GET | /api/users/:id | Get one user (404 if missing) |
 | GET | /api/users/me | Get my own user and profile |
 | PATCH | /api/users/me/profile | Edit my profile |
 
@@ -53,6 +55,7 @@
 - One User can have many Memberships.
 - One Community can have many Memberships.
 - Each Membership links one User to one Community.
+- The user who creates a community becomes its admin.
 - One User can receive many Notifications.
 - One User can perform many actions recorded in AuditLog.
 - A User has one Profile, which contains a bio, location and skills.

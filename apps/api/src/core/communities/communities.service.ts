@@ -27,7 +27,7 @@ export class CommunitiesService {
   }
 
   async create(dto: CreateCommunityDto) {
-    await this.ensureUserExists(dto.creatorId);
+    await this.ensureUserExists(dto.createdBy);
     const slug = slugify(dto.name);
     if (!slug) throw new BadRequestException('name must contain letters or numbers');
 
@@ -36,12 +36,12 @@ export class CommunitiesService {
       slug,
       description: dto.description,
       type: dto.type,
-      createdBy: dto.creatorId,
+      createdBy: dto.createdBy,
     });
 
     // The creator becomes the admin.
     await this.membershipModel.create({
-      user: dto.creatorId,
+      user: dto.createdBy,
       community: community._id,
       role: 'admin',
     });

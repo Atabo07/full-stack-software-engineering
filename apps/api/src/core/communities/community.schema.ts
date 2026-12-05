@@ -6,7 +6,8 @@ export class Community {
   @Prop({ type: String, required: true, trim: true }) name: string;
   @Prop({ type: String, required: true, unique: true, lowercase: true }) slug: string;
   @Prop({ type: String, default: '' }) description: string;
-  @Prop({ type: String, enum: ['public', 'private'], default: 'public' }) type: string;
+  @Prop({ type: String, required: true, enum: ['estate', 'school', 'cooperative', 'other'] })
+  type: string;
   @Prop({ type: Types.ObjectId, ref: 'User', required: true }) createdBy: Types.ObjectId;
 }
 
