@@ -1,9 +1,9 @@
-export type CommunityType = 'estate' | 'school' | 'co-operative' | 'other';
+export type CommunityType = 'public' | 'private';
 
-export type Community = {
+export interface Community {
   id: string;
   name: string;
   description: string;
   type: CommunityType;
   createdAt: Date;
-};
+}
