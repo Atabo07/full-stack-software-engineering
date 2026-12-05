@@ -1,11 +1,20 @@
 import { Type } from 'class-transformer';
 import {
-  IsArray, IsEmail, IsNotEmpty, IsOptional, IsString, ValidateNested,
+  IsArray, IsBoolean, IsEmail, IsNotEmpty, IsOptional, IsString, MaxLength, ValidateNested,
 } from 'class-validator';
 
+export class SkillDto {
+  @IsString() @IsNotEmpty() name: string;
+  @IsOptional() @IsBoolean() verified?: boolean;
+  @IsOptional() @IsString() source?: string;
+}
+
 export class ProfileDto {
-  @IsOptional() @IsString() bio?: string;
+  @IsOptional() @IsString() @MaxLength(500) bio?: string;
   @IsOptional() @IsString() location?: string;
+
+  @IsOptional() @IsArray() @ValidateNested({ each: true }) @Type(() => SkillDto)
+  skills?: SkillDto[];
 }
 
 export class CreateUserDto {
@@ -14,7 +23,4 @@ export class CreateUserDto {
 
   @IsOptional() @ValidateNested() @Type(() => ProfileDto)
   profile?: ProfileDto;
-
-  @IsOptional() @IsArray() @IsString({ each: true })
-  skills?: string[];
 }
