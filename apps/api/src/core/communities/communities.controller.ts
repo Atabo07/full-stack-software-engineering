@@ -4,22 +4,22 @@ import type { CommunityType } from './community.type.js';
 
 @Controller('communities')
 export class CommunitiesController {
-  constructor(private readonly communities: CommunitiesService) {}
+  constructor(private readonly communitiesService: CommunitiesService) {}
 
   @Get()
   findAll(@Query('search') search?: string) {
-    return this.communities.findAll(search);
+    return this.communitiesService.findAll(search);
   }
 
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.communities.findOne(id);
+    return this.communitiesService.findOne(id);
   }
 
   @Post()
   create(
-    @Body() body: { name: string; description: string; type: CommunityType },
+    @Body() body: { name: string; description?: string; type?: CommunityType },
   ) {
-    return this.communities.create(body);
+    return this.communitiesService.create(body);
   }
 }
