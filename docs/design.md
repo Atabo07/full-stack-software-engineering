@@ -20,11 +20,12 @@
 
 ## Entities
 ### User
-- id, email, password (hashed), displayName,platformRole
+- id, email, password (hashed), displayName,platformRole,
+
 - profile: bio, location, skills (list)
 
 ### Community
-- id, name, slug, description, type (estate, school, co-operative, other), createdAt
+- id, name, slug, description, type (public | private), createdBy, createdAt
 
 ### Membership
 - id, userId, communityId, communityRole, joinedAt
@@ -40,9 +41,11 @@
 |--------|-----|--------------|
 | GET | /api/communities?search=umoja | List communities, optionally filtered |
 | GET | /api/communities/:id | Get one community |
-| POST | /api/communities | Create a community |
+| POST | /api/communities | Create a community (body: `name`, `creatorId`) |
 | PATCH | /api/communities/:id | Edit a community (community admins only) |
-| POST | /api/communities/:id/members | Join a community |
+| POST | /api/communities/:id/members | Add a member (body: `{ userId }`) |
+| POST | /api/users | Create a user |
+| GET | /api/users/:id | Get one user |
 | GET | /api/users/me | Get my own user and profile |
 | PATCH | /api/users/me/profile | Edit my profile |
 

@@ -1,37 +1,65 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { randomUUID } from 'crypto';
-import type { Community, CommunityType } from './community.type.js';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { Community, CommunityDocument } from './community.schema.js';
+import { Membership, MembershipDocument } from './membership.schema.js';
+import { User, UserDocument } from '../users/user.schema.js';
+import { CreateCommunityDto } from './dto/create-community.dto.js';
+import { slugify } from './slugify.js';
 
 @Injectable()
 export class CommunitiesService {
-  private communities: Community[] = [];
+  constructor(
+    @InjectModel(Community.name) private communityModel: Model<CommunityDocument>,
+    @InjectModel(Membership.name) private membershipModel: Model<MembershipDocument>,
+    @InjectModel(User.name) private userModel: Model<UserDocument>,
+  ) {}
 
-  findAll(search?: string): Community[] {
-    if (!search) return this.communities;
-    const term = search.toLowerCase();
-    return this.communities.filter((c) => c.name.toLowerCase().includes(term));
+  findAll(search?: string) {
+    const filter = search ? { $text: { $search: search } } : {};
+    return this.communityModel.find(filter);
   }
 
-  findOne(id: string): Community {
-    const community = this.communities.find((c) => c.id === id);
-    if (!community) {
-      throw new NotFoundException(`Community with id ${id} not found`);
-    }
+  async findOne(id: string) {
+    const community = await this.communityModel.findById(id);
+    if (!community) throw new NotFoundException(`Community ${id} not found`);
     return community;
   }
 
-  create(data: { name: string; description?: string; type?: CommunityType }): Community {
-    if (!data?.name || !data.name.trim()) {
-      throw new BadRequestException('name is required');
-    }
-    const community: Community = {
-      id: randomUUID(),
-      name: data.name.trim(),
-      description: data.description ?? '',
-      type: data.type ?? 'public',
-      createdAt: new Date(),
-    };
-    this.communities.push(community);
+  async create(dto: CreateCommunityDto) {
+    await this.ensureUserExists(dto.creatorId);
+    const slug = slugify(dto.name);
+    if (!slug) throw new BadRequestException('name must contain letters or numbers');
+
+    const community = await this.communityModel.create({
+      name: dto.name,
+      slug,
+      description: dto.description,
+      type: dto.type,
+      createdBy: dto.creatorId,
+    });
+
+    // The creator becomes the admin.
+    await this.membershipModel.create({
+      user: dto.creatorId,
+      community: community._id,
+      role: 'admin',
+    });
     return community;
+  }
+
+  async addMember(communityId: string, userId: string) {
+    await this.findOne(communityId);
+    await this.ensureUserExists(userId);
+    return this.membershipModel.create({
+      user: userId,
+      community: communityId,
+      role: 'member',
+    });
+  }
+
+  private async ensureUserExists(userId: string) {
+    const exists = await this.userModel.exists({ _id: userId });
+    if (!exists) throw new NotFoundException(`User ${userId} not found`);
   }
 }
