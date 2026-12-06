@@ -24,6 +24,10 @@ export class User {
   @Prop({ type: String, required: true, trim: true }) displayName: string;
   @Prop({ type: String, enum: ['member', 'admin'], default: 'member' }) role: string;
   @Prop({ type: ProfileSchema, default: () => ({}) }) profile: Profile;
+
+  // Hidden: never returned by queries unless explicitly asked for.
+  @Prop({ type: String, select: false }) passwordHash?: string;
+  @Prop({ type: String, select: false, default: null }) refreshTokenHash?: string | null;
 }
 
 export type UserDocument = HydratedDocument<User>;

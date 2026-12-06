@@ -1,15 +1,16 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import { Controller, Get, Param } from '@nestjs/common';
 import { UsersService } from './users.service.js';
-import { CreateUserDto } from './dto/create-user.dto.js';
 import { ParseObjectIdPipe } from '../../common/parse-object-id.pipe.js';
+import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
-  @Post()
-  create(@Body() dto: CreateUserDto) {
-    return this.usersService.create(dto);
+  // Must stay above ':id', otherwise "me" would be read as an id.
+  @Get('me')
+  me(@CurrentUser('id') userId: string) {
+    return this.usersService.findOne(userId);
   }
 
   @Get(':id')
