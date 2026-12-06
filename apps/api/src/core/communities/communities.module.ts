@@ -4,7 +4,7 @@ import { CommunitiesController } from './communities.controller.js';
 import { CommunitiesService } from './communities.service.js';
 import { Community, CommunitySchema } from './community.schema.js';
 import { Membership, MembershipSchema } from './membership.schema.js';
-import { User, UserSchema } from '../users/user.schema.js';
+import { User, UserSchema } from '../users/schemas/user.schema.js';
 
 @Module({
   imports: [

@@ -3,7 +3,7 @@ import { JwtService } from '@nestjs/jwt';
 import bcrypt from 'bcryptjs';
 import { createHash, randomUUID } from 'node:crypto';
 import { UsersService } from '../users/users.service.js';
-import type { UserDocument } from '../users/user.schema.js';
+import type { UserDocument } from '../users/schemas/user.schema.js';
 import { RegisterDto } from './dto/register.dto.js';
 import {
   ACCESS_TTL_SECONDS,
