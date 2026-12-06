@@ -8,6 +8,7 @@
 5. As a member, I want to view a single community, so that I can read what it is about before joining.
 6. As a platform admin, I want to create a community, so that people can start gathering around a topic.
 7. As a community moderator, I want to remove posts and handle reports, so that the community stays safe.
+8. As a member, I want to sign in securely and stay signed in, so that I do not have to log in every few minutes.
 
 ## Roles
 | Level | Role | Can do |
@@ -21,7 +22,7 @@
 ## Entities
 ### User
 - id, email, displayName, role (member | admin), createdAt
-- password (hashed): added later, not in the Week 2 schema
+- passwordHash (hidden, bcrypt) and refreshTokenHash (hidden, SHA-256 of the current refresh token)
 - profile (embedded): bio, location, skills (list of name, verified, source)
 
 ### Community
@@ -38,18 +39,27 @@
 ### AuditLog
 - id, actorId, action, target, createdAt
 
+## Authentication
+- Access token: JWT, 15 minutes, sent as `Authorization: Bearer <token>`.
+- Refresh token: JWT, 7 days, stored in an httpOnly cookie (path `/api/auth`), rotated on every refresh.
+  Only its SHA-256 hash is stored. Reusing an old token revokes the session.
+- Every route needs a valid access token unless marked `@Public()`.
+- `@CurrentUser()` gives the signed-in user. `@CommunityRoles()` with `CommunityRolesGuard` checks the user's role in the community.
+
 ## API
-| Method | URL | What it does |
-|--------|-----|--------------|
-| GET | /api/communities?search=umoja | List communities, optionally filtered |
-| GET | /api/communities/:id | Get one community (404 if missing) |
-| POST | /api/communities | Create a community (body: `name`, `type`, `createdBy`) |
-| PATCH | /api/communities/:id | Edit a community (community admins only) |
-| POST | /api/communities/:id/members | Add a member (body: `{ userId }`) |
-| POST | /api/users | Create a user |
-| GET | /api/users/:id | Get one user (404 if missing) |
-| GET | /api/users/me | Get my own user and profile |
-| PATCH | /api/users/me/profile | Edit my profile |
+| Method | URL | Access | What it does |
+|--------|-----|--------|--------------|
+| POST | /api/auth/register | public | Create an account and sign in |
+| POST | /api/auth/login | public | Sign in |
+| POST | /api/auth/refresh | cookie | Get a new access token and rotate the refresh token |
+| POST | /api/auth/logout | cookie | Revoke the refresh token |
+| GET | /api/users/me | signed in | Get my own user and profile |
+| GET | /api/users/:id | signed in | Get one user (404 if missing) |
+| GET | /api/communities?search=umoja | public | List communities, optionally filtered |
+| GET | /api/communities/:id | public | Get one community (404 if missing) |
+| POST | /api/communities | signed in | Create a community; I become its admin |
+| PATCH | /api/communities/:id | community admin | Edit a community |
+| POST | /api/communities/:id/members | signed in | Join a community as me |
 
 ## Relationships
 - One User can have many Memberships.
@@ -59,3 +69,11 @@
 - One User can receive many Notifications.
 - One User can perform many actions recorded in AuditLog.
 - A User has one Profile, which contains a bio, location and skills.
+
+## Where things are (Week 3)
+- Auth module: apps/api/src/core/auth/ (auth.service.ts, auth.controller.ts, jwt.strategy.ts, jwt-auth.guard.ts)
+- Decorators: apps/api/src/core/auth/decorators/ (public.decorator.ts, current-user.decorator.ts)
+- Hidden fields passwordHash and refreshTokenHash: apps/api/src/core/users/user.schema.ts
+- CommunityRolesGuard and @CommunityRoles(): apps/api/src/core/communities/guards/
+- Protected route: PATCH /api/communities/:id in communities.controller.ts
+- Tests: apps/api/test/auth.e2e-spec.ts

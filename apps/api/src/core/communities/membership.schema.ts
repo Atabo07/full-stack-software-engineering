@@ -1,10 +1,10 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { HydratedDocument, Types } from 'mongoose';
+import { HydratedDocument, Schema as MongooseSchema } from 'mongoose';
 
 @Schema({ timestamps: { createdAt: 'joinedAt', updatedAt: false } })
 export class Membership {
-  @Prop({ type: Types.ObjectId, ref: 'User', required: true }) user: Types.ObjectId;
-  @Prop({ type: Types.ObjectId, ref: 'Community', required: true }) community: Types.ObjectId;
+  @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'User', required: true }) user: MongooseSchema.Types.ObjectId;
+  @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Community', required: true }) community: MongooseSchema.Types.ObjectId;
   @Prop({ type: String, enum: ['member', 'moderator', 'admin'], default: 'member' }) role: string;
 }
 
