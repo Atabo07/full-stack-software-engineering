@@ -77,3 +77,5 @@
 - CommunityRolesGuard and @CommunityRoles(): apps/api/src/core/communities/guards/
 - Protected route: PATCH /api/communities/:id in communities.controller.ts
 - Tests: apps/api/test/auth.e2e-spec.ts
+- Hidden fields passwordHash and refreshTokenHash (select: false): apps/api/src/core/users/user.schema.ts
+- Hidden-field reads and writes: apps/api/src/core/users/users.service.ts

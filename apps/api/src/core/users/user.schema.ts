@@ -26,7 +26,7 @@ export class User {
   @Prop({ type: ProfileSchema, default: () => ({}) }) profile: Profile;
 
   // Hidden: never returned by queries unless explicitly asked for.
-  @Prop({ type: String, select: false }) passwordHash?: string;
+  @Prop({ type: String, required: true, select: false }) passwordHash: string;
   @Prop({ type: String, select: false, default: null }) refreshTokenHash?: string | null;
 }
 

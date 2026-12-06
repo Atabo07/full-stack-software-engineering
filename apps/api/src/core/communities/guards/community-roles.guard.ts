@@ -32,6 +32,7 @@ export class CommunityRolesGuard implements CanActivate {
       params: Record<string, string>;
     }>();
     if (!req.user) throw new UnauthorizedException();
+    if (req.user.role === 'admin') return true; // platform admins
 
     const communityId = req.params.id;
     if (!/^[a-f\d]{24}$/i.test(String(communityId))) {
@@ -48,3 +49,4 @@ export class CommunityRolesGuard implements CanActivate {
     return true;
   }
 }
+
