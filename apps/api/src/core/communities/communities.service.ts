@@ -3,7 +3,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Community, CommunityDocument } from './community.schema.js';
 import { Membership, MembershipDocument } from './membership.schema.js';
-import { User, UserDocument } from '../users/user.schema.js';
+import { User, UserDocument } from '../users/schemas/user.schema.js';
 import { CreateCommunityDto } from './dto/create-community.dto.js';
 import { UpdateCommunityDto } from './dto/update-community.dto.js';
 import { slugify } from './slugify.js';
